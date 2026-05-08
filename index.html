@@ -71,6 +71,82 @@ body {
   font-family: Georgia, serif; letter-spacing: 2px;
 }
 .btn-start:hover { background: rgba(232,213,183,0.08); }
+.quiz-content { width: 100%; max-width: 480px; }
+.progress-wrap { width: 100%; margin-bottom: 48px; }
+.progress-info {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 12px;
+}
+.progress-step {
+  font-size: 11px; color: var(--accent); letter-spacing: 4px;
+  text-transform: uppercase;
+}
+.progress-bar {
+  width: 100%; height: 2px; background: var(--border); border-radius: 2px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%; background: linear-gradient(to right, var(--accent), var(--gold));
+  border-radius: 2px; transition: width 0.5s ease;
+  width: 0%;
+}
+.question-title {
+  font-family: Georgia, serif; font-size: 13px; color: var(--accent);
+  letter-spacing: 3px; text-transform: uppercase; margin-bottom: 16px;
+}
+.question-text {
+  font-family: Georgia, serif; font-size: 22px; color: var(--text);
+  line-height: 1.6; margin-bottom: 40px; text-align: center;
+}
+.options { display: flex; flex-direction: column; gap: 12px; }
+.option {
+  padding: 16px 20px; border: 1px solid var(--border); border-radius: 8px;
+  color: var(--text-muted); font-size: 14px; cursor: pointer;
+  transition: all 0.3s; text-align: center; background: var(--card);
+  line-height: 1.5;
+}
+.option:hover { border-color: var(--gold); color: var(--text); }
+.option.selected { border-color: var(--gold); color: var(--text); box-shadow: 0 0 12px rgba(232,213,183,0.08); }
+.option.dimmed { opacity: 0.4; }
+.option-label { font-size: 11px; color: var(--accent); letter-spacing: 2px; margin-bottom: 6px; }
+.quiz-transition { opacity: 0; transform: translateY(10px); transition: all 0.4s ease; }
+.quiz-transition.show { opacity: 1; transform: translateY(0); }
+.result-content { width: 100%; max-width: 480px; text-align: center; }
+.result-reveal { margin-bottom: 32px; }
+.result-label {
+  font-size: 11px; color: var(--accent); letter-spacing: 4px;
+  text-transform: uppercase; margin-bottom: 8px;
+}
+.result-name { font-family: Georgia, serif; font-size: 32px; color: var(--gold); margin-bottom: 4px; }
+.result-era { font-size: 13px; color: var(--text-muted); margin-bottom: 4px; }
+.result-tagline { font-size: 14px; color: var(--text); font-style: italic; margin-bottom: 24px; }
+.radar-wrap { margin: 0 auto 32px; width: 240px; height: 240px; }
+.radar-wrap canvas { width: 100%; height: 100%; }
+.divider {
+  width: 100%; height: 1px;
+  background: linear-gradient(to right, transparent, var(--gold), transparent);
+  margin: 32px 0;
+  opacity: 0.3;
+}
+.result-story { text-align: left; line-height: 1.8; font-size: 14px; color: var(--text-muted); margin-bottom: 24px; }
+.result-quote {
+  text-align: center; font-family: Georgia, serif; font-size: 18px;
+  color: var(--gold); font-style: italic; margin-bottom: 32px; line-height: 1.6;
+}
+.result-similarity { text-align: left; line-height: 1.8; font-size: 14px; color: var(--text-muted); margin-bottom: 32px; padding: 20px; background: var(--card); border-radius: 8px; border: 1px solid var(--border); }
+.result-similarity strong { color: var(--text); }
+.result-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.btn-restart, .btn-share {
+  background: transparent; border: 1px solid var(--gold);
+  color: var(--gold); padding: 12px 32px; font-size: 14px;
+  cursor: pointer; transition: all 0.3s;
+  font-family: Georgia, serif; letter-spacing: 1px;
+}
+.btn-restart:hover, .btn-share:hover { background: rgba(232,213,183,0.08); }
+.btn-share { border-color: var(--accent); color: var(--accent); }
+.btn-share:hover { background: rgba(92,61,61,0.15); }
+.fade-in { animation: fadeIn 0.8s ease forwards; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 </style>
 </head>
 <body>
@@ -83,8 +159,42 @@ body {
     <button class="btn-start" onclick="startQuiz()">开始测试</button>
   </div>
 </section>
-  <section id="quiz" class="section"></section>
-  <section id="result" class="section"></section>
+  <section id="quiz" class="section">
+  <div class="quiz-content">
+    <div class="progress-wrap">
+      <div class="progress-info">
+        <span class="progress-step" id="progressLabel">第 1 题 · 共 10 题</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+    <div id="questionWrap" class="quiz-transition show">
+      <div class="question-title" id="questionTitle"></div>
+      <div class="question-text" id="questionText"></div>
+      <div class="options" id="optionsWrap"></div>
+    </div>
+  </div>
+</section>
+  <section id="result" class="section">
+  <div class="result-content fade-in">
+    <div class="result-reveal">
+      <div class="result-label">你的历史灵魂</div>
+      <div class="result-name" id="resultName"></div>
+      <div class="result-era" id="resultEra"></div>
+      <div class="result-tagline" id="resultTagline"></div>
+    </div>
+    <div class="radar-wrap"><canvas id="radarCanvas"></canvas></div>
+    <div class="divider"></div>
+    <div class="result-quote" id="resultQuote"></div>
+    <div class="result-story" id="resultStory"></div>
+    <div class="result-similarity" id="resultSimilarity"></div>
+    <div class="result-actions">
+      <button class="btn-restart" onclick="restartQuiz()">重新测试</button>
+      <button class="btn-share" onclick="shareResult()">复制链接</button>
+    </div>
+  </div>
+</section>
 </div>
 <script>
 const CHARACTERS = [
@@ -234,6 +344,210 @@ function startQuiz() {
   currentQuestion = 0;
   scores = { fire: 5, world: 5, gravity: 5, time: 5 };
   renderQuestion();
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[currentQuestion];
+  document.getElementById('progressLabel').textContent = `第 ${currentQuestion + 1} 题 · 共 10 题`;
+  document.getElementById('progressFill').style.width = ((currentQuestion) / 10 * 100) + '%';
+  document.getElementById('questionTitle').textContent = '「' + q.title + '」';
+  document.getElementById('questionText').textContent = q.text;
+
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+  const labels = ['A', 'B', 'C', 'D'];
+  q.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.innerHTML = `<span class="option-label">${labels[i]}</span><br>${opt.text}`;
+    div.addEventListener('click', () => selectOption(i));
+    wrap.appendChild(div);
+  });
+
+  const qWrap = document.getElementById('questionWrap');
+  qWrap.classList.add('show');
+}
+
+function selectOption(index) {
+  const q = QUESTIONS[currentQuestion];
+  const opt = q.options[index];
+  scores.fire += opt.fire;
+  scores.world += opt.world;
+  scores.gravity += opt.gravity;
+  scores.time += opt.time;
+
+  const options = document.querySelectorAll('.option');
+  options.forEach((o, i) => {
+    o.style.pointerEvents = 'none';
+    if (i !== index) o.classList.add('dimmed');
+  });
+  options[index].classList.add('selected');
+
+  setTimeout(() => {
+    const qWrap = document.getElementById('questionWrap');
+    qWrap.classList.remove('show');
+    setTimeout(() => {
+      currentQuestion++;
+      if (currentQuestion >= QUESTIONS.length) {
+        showResult();
+        return;
+      }
+      renderQuestion();
+    }, 400);
+  }, 600);
+}
+
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+function normalizeAndMatch() {
+  const userFire = clamp(scores.fire, 0, 10);
+  const userWorld = clamp(scores.world, 0, 10);
+  const userGravity = clamp(scores.gravity, 0, 10);
+  const userTime = clamp(scores.time, 0, 10);
+
+  let bestChar = null;
+  let bestDist = Infinity;
+  for (const c of CHARACTERS) {
+    const d = Math.sqrt(
+      Math.pow(userFire - c.fire, 2) +
+      Math.pow(userWorld - c.world, 2) +
+      Math.pow(userGravity - c.gravity, 2) +
+      Math.pow(userTime - c.time, 2)
+    );
+    if (d < bestDist) { bestDist = d; bestChar = c; }
+  }
+  return { fire: userFire, world: userWorld, gravity: userGravity, time: userTime, character: bestChar, distance: bestDist };
+}
+
+function getClosestDimensions(user, character) {
+  const dims = [
+    { key: 'fire', label: '体内火焰', diff: Math.abs(user.fire - character.fire) },
+    { key: 'world', label: '与世界的关系', diff: Math.abs(user.world - character.world) },
+    { key: 'gravity', label: '灵魂重力', diff: Math.abs(user.gravity - character.gravity) },
+    { key: 'time', label: '时间体位', diff: Math.abs(user.time - character.time) }
+  ];
+  dims.sort((a, b) => a.diff - b.diff);
+  return dims.slice(0, 2);
+}
+
+function showResult() {
+  document.getElementById('quiz').classList.remove('active');
+  const resultSection = document.getElementById('result');
+  resultSection.classList.add('active');
+
+  const result = normalizeAndMatch();
+  const c = result.character;
+  const closestDims = getClosestDimensions(result, c);
+
+  document.getElementById('resultName').textContent = c.name;
+  document.getElementById('resultEra').textContent = c.era;
+  document.getElementById('resultTagline').textContent = c.tagline;
+  document.getElementById('resultQuote').textContent = '"' + c.quote + '"';
+  document.getElementById('resultStory').textContent = c.story;
+  document.getElementById('resultSimilarity').innerHTML =
+    '<strong>灵魂共鸣</strong><br><br>' +
+    '你们在 <strong>' + closestDims[0].label + '</strong> 上最为相似——' + c.similarity;
+
+  setTimeout(() => drawRadar(result), 100);
+}
+
+function drawRadar(result) {
+  const canvas = document.getElementById('radarCanvas');
+  const ctx = canvas.getContext('2d');
+  const size = 240;
+  canvas.width = size * 2;
+  canvas.height = size * 2;
+  const cx = size, cy = size, r = size * 0.7;
+
+  const dims = [
+    { key: 'fire', label: '火焰', value: result.fire },
+    { key: 'world', label: '世界', value: result.world },
+    { key: 'gravity', label: '重力', value: result.gravity },
+    { key: 'time', label: '时间', value: result.time }
+  ];
+
+  // Background grid
+  for (let level = 2; level <= 10; level += 2) {
+    ctx.beginPath();
+    for (let i = 0; i < 4; i++) {
+      const angle = -Math.PI / 2 + (Math.PI * 2 * i) / 4;
+      const lr = (level / 10) * r;
+      const x = cx + lr * Math.cos(angle);
+      const y = cy + lr * Math.sin(angle);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(42,42,53,0.6)';
+    ctx.stroke();
+  }
+
+  // Axes
+  for (let i = 0; i < 4; i++) {
+    const angle = -Math.PI / 2 + (Math.PI * 2 * i) / 4;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + r * Math.cos(angle), cy + r * Math.sin(angle));
+    ctx.strokeStyle = 'rgba(42,42,53,0.4)';
+    ctx.stroke();
+  }
+
+  // Data polygon
+  ctx.beginPath();
+  for (let i = 0; i < 4; i++) {
+    const angle = -Math.PI / 2 + (Math.PI * 2 * i) / 4;
+    const vr = (dims[i].value / 10) * r;
+    const x = cx + vr * Math.cos(angle);
+    const y = cy + vr * Math.sin(angle);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(232,213,183,0.06)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(232,213,183,0.5)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Data points
+  for (let i = 0; i < 4; i++) {
+    const angle = -Math.PI / 2 + (Math.PI * 2 * i) / 4;
+    const vr = (dims[i].value / 10) * r;
+    const x = cx + vr * Math.cos(angle);
+    const y = cy + vr * Math.sin(angle);
+    ctx.beginPath();
+    ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#e8d5b7';
+    ctx.fill();
+  }
+
+  // Labels
+  ctx.fillStyle = '#a09080';
+  ctx.font = '12px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  for (let i = 0; i < 4; i++) {
+    const angle = -Math.PI / 2 + (Math.PI * 2 * i) / 4;
+    const lx = cx + (r + 28) * Math.cos(angle);
+    const ly = cy + (r + 28) * Math.sin(angle) + 4;
+    ctx.fillText(dims[i].label, lx, ly);
+  }
+}
+
+function restartQuiz() {
+  document.getElementById('result').classList.remove('active');
+  document.getElementById('quiz').classList.remove('active');
+  document.getElementById('cover').classList.add('active');
+  currentQuestion = 0;
+  scores = { fire: 5, world: 5, gravity: 5, time: 5 };
+  document.getElementById('progressFill').style.width = '0%';
+}
+
+function shareResult() {
+  const c = normalizeAndMatch().character;
+  const text = `我的历史灵魂是 ${c.name}——${c.tagline}。来测测你是谁：${window.location.href}`;
+  navigator.clipboard.writeText(text).then(() => {
+    alert('链接已复制！分享给你的朋友吧 ✦');
+  }).catch(() => {
+    prompt('复制这段文字分享：', text);
+  });
 }
 </script>
 </body>
