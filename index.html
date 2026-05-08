@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="有些灵魂，穿过时间，认出了你。发现你与历史上哪位传奇女性的灵魂共振。">
+<meta property="og:title" content="历史灵魂测试">
+<meta property="og:description" content="通过10道意象化题目，测出与你灵魂共振的历史女性人物。">
+<meta property="og:type" content="website">
+<title>历史灵魂测试</title>
+<style>
+:root {
+  --bg: #0f0f14;
+  --card: #1a1a24;
+  --text: #e8d5b7;
+  --text-muted: #a09080;
+  --accent: #5c3d3d;
+  --border: #2a2a35;
+  --gold: #e8d5b7;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow-x: hidden;
+}
+#app {
+  width: 100%;
+  max-width: 640px;
+  min-height: 100vh;
+  padding: 48px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.section { display: none; width: 100%; }
+.section.active { display: flex; flex-direction: column; align-items: center; }
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="cover" class="section active"></section>
+  <section id="quiz" class="section"></section>
+  <section id="result" class="section"></section>
+</div>
+<script>
+// Data and logic will be added in subsequent tasks
+</script>
+</body>
+</html>
