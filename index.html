@@ -42,11 +42,47 @@ body {
 }
 .section { display: none; width: 100%; }
 .section.active { display: flex; flex-direction: column; align-items: center; }
+.cover-content { text-align: center; max-width: 480px; }
+.cover-star {
+  width: 80px; height: 80px; margin: 0 auto 40px;
+  border: 1px solid var(--border); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.cover-star::before {
+  content: '✦'; font-size: 28px; color: var(--gold);
+}
+.cover-star::after {
+  content: ''; position: absolute; width: 120px; height: 120px;
+  border: 1px solid rgba(232,213,183,0.08); border-radius: 50%;
+}
+.cover-title {
+  font-family: Georgia, serif; font-size: 28px;
+  color: var(--text); line-height: 1.6; margin-bottom: 12px;
+}
+.cover-subtitle {
+  font-size: 14px; color: var(--text-muted); margin-bottom: 48px;
+  line-height: 1.6;
+}
+.btn-start {
+  background: transparent; border: 1px solid var(--gold);
+  color: var(--gold); padding: 14px 48px; font-size: 15px;
+  cursor: pointer; transition: all 0.3s;
+  font-family: Georgia, serif; letter-spacing: 2px;
+}
+.btn-start:hover { background: rgba(232,213,183,0.08); }
 </style>
 </head>
 <body>
 <div id="app">
-  <section id="cover" class="section active"></section>
+  <section id="cover" class="section active">
+  <div class="cover-content">
+    <div class="cover-star"></div>
+    <h1 class="cover-title">有些灵魂，穿过时间，<br>认出了你。</h1>
+    <p class="cover-subtitle">10道题，遇见你历史上的另一个自己。</p>
+    <button class="btn-start" onclick="startQuiz()">开始测试</button>
+  </div>
+</section>
   <section id="quiz" class="section"></section>
   <section id="result" class="section"></section>
 </div>
@@ -188,6 +224,17 @@ const QUESTIONS = [
     { text: '什么都不做——它已经够美了，不需要你做什么', fire: -2, world: 0, gravity: 0, time: -2 }
   ]}
 ];
+
+let currentQuestion = 0;
+let scores = { fire: 5, world: 5, gravity: 5, time: 5 };
+
+function startQuiz() {
+  document.getElementById('cover').classList.remove('active');
+  document.getElementById('quiz').classList.add('active');
+  currentQuestion = 0;
+  scores = { fire: 5, world: 5, gravity: 5, time: 5 };
+  renderQuestion();
+}
 </script>
 </body>
 </html>
